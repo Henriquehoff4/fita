@@ -11,7 +11,7 @@ const data = path.join(work, 'data');
 mkdirSync(data);
 writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ folder: path.join(work, 'saida'), concurrency: 2, cookies: 'none' }));
 
-const app = await electron.launch({ executablePath: path.join(root, 'release', 'win-unpacked', 'Fita.exe'), env: { ...process.env, FITA_USER_DATA: data } });
+const app = await electron.launch({ executablePath: path.join(root, 'release', 'win-unpacked', 'Fita.exe'), args: ['--lang=pt-BR'], env: { ...process.env, FITA_USER_DATA: data } });
 const page = await app.firstWindow();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));

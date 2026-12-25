@@ -28,7 +28,7 @@ try {
   const browser = await chromium.launch({ channel: 'chrome' });
 
   const open = async (query, size = { width: 1240, height: 792 }, options = {}) => {
-    const context = await browser.newContext({ viewport: size, ...options });
+    const context = await browser.newContext({ viewport: size, locale: 'pt-BR', ...options });
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined);
     const page = await context.newPage();
     page.on('console', (message) => {

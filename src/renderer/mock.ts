@@ -1,5 +1,13 @@
 import type { AnalyzeResult, FitaApi, HistoryEntry, QueueItem, Settings, Stream, ToolsStatus, VideoInfo } from '../shared/types';
+import { classifyError } from '../shared/errors';
+import { language, t } from '../shared/i18n';
 import { audioPlan, videoContainers, videoPlan } from '../shared/plan';
+
+const sample = (english: string, portuguese: string) => (language() === 'pt-BR' ? portuguese : english);
+
+const REEL = sample('How a 35 mm film reel is made, from acetate to can', 'Como é feita uma bobina de filme 35 mm, do acetato à lata');
+const ROLL = sample('Developing a roll at home in 40 seconds', 'Revelando um rolo em casa em 40 segundos');
+const LABS = sample('The last film labs in South America', 'Os últimos laboratórios de cinema da América do Sul');
 
 const poster = (a: string, b: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='${a}'/><circle cx='118' cy='30' r='17' fill='${b}'/><path d='M0 90 50 44l32 28 24-18 54 36z' fill='#000' opacity='.55'/></svg>`)}`;
@@ -47,7 +55,7 @@ const audio = (id: string, acodec: Stream['acodec'], abr: number, ext: string): 
 const SAMPLE: VideoInfo = {
   url: 'https://www.youtube.com/watch?v=exemplo',
   id: 'exemplo',
-  title: 'Como é feita uma bobina de filme 35 mm, do acetato à lata',
+  title: REEL,
   thumbnail: poster('#6b4a2f', '#ffcf7a'),
   duration: 754,
   platform: 'YouTube',
@@ -73,7 +81,7 @@ const SAMPLE: VideoInfo = {
 const VERTICAL: VideoInfo = {
   url: 'https://www.tiktok.com/@revelando/video/1',
   id: '1',
-  title: 'Revelando um rolo em casa em 40 segundos',
+  title: ROLL,
   thumbnail: poster('#23323a', '#ffb02e'),
   duration: 41,
   platform: 'TikTok',
@@ -99,7 +107,7 @@ const baseItem = (id: string, title: string, plan: QueueItem['plan']): QueueItem
   status: 'queued',
   segmentFractions: plan.segments.map(() => 0),
   fraction: 0,
-  stage: 'Na fila',
+  stage: t('Queued'),
   speed: null,
   eta: null,
   downloaded: null,
@@ -108,50 +116,45 @@ const baseItem = (id: string, title: string, plan: QueueItem['plan']): QueueItem
 
 const QUEUE: QueueItem[] = [
   {
-    ...baseItem('q1', 'Como é feita uma bobina de filme 35 mm, do acetato à lata', plan2160),
+    ...baseItem('q1', REEL, plan2160),
     status: 'downloading',
     segmentFractions: [0.46, 0],
     fraction: 0.43,
-    stage: 'Baixando vídeo 2160p60',
+    stage: t('Downloading {0}', plan2160.segments[0].label),
     speed: 9.4 * 1024 * 1024,
     eta: 118,
     downloaded: 870 * 1024 * 1024,
     total: 2030 * 1024 * 1024,
   },
-  { ...baseItem('q2', 'Revelando um rolo em casa em 40 segundos', planMp3) },
+  { ...baseItem('q2', ROLL, planMp3) },
   {
-    ...baseItem('q3', 'Entrevista completa com a montadora Vera Lins', plan1080),
+    ...baseItem('q3', sample('Full interview with film editor Vera Lins', 'Entrevista completa com a montadora Vera Lins'), plan1080),
     status: 'finalizing',
     segmentFractions: [1, 1],
     fraction: 0.97,
-    stage: 'Juntando vídeo e áudio',
+    stage: t('Joining video and audio'),
   },
   {
-    ...baseItem('q4', 'Os últimos laboratórios de cinema da América do Sul', plan1080),
+    ...baseItem('q4', LABS, plan1080),
     status: 'done',
     segmentFractions: [1, 1],
     fraction: 1,
-    stage: 'Concluído',
+    stage: t('Finished'),
     total: 286 * 1024 * 1024,
     filePath: 'x',
   },
   {
-    ...baseItem('q5', 'Bastidores restritos do festival', plan1080),
+    ...baseItem('q5', sample('Private backstage at the festival', 'Bastidores restritos do festival'), plan1080),
     status: 'error',
-    stage: 'Falhou',
-    error: {
-      code: 'private',
-      title: 'Este vídeo é privado',
-      hint: 'Se a sua conta tem acesso, ative “Usar login do navegador” em Ajustes e tente de novo.',
-      detail: 'ERROR: [youtube] abc: Private video. Sign in if you have been granted access',
-    },
+    stage: t('Failed'),
+    error: classifyError('ERROR: [youtube] abc: Private video. Sign in if you have been granted access'),
   },
 ];
 
 const HISTORY: HistoryEntry[] = [
-  ['Os últimos laboratórios de cinema da América do Sul', 'YouTube', plan1080.summary, 286, true],
-  ['Revelando um rolo em casa em 40 segundos', 'TikTok', '1080p · H.265 + AAC · MP4', 11.2, true],
-  ['Trilha completa do curta Sala Escura', 'YouTube', planMp3.summary, 15.1, false],
+  [LABS, 'YouTube', plan1080.summary, 286, true],
+  [ROLL, 'TikTok', '1080p · H.265 + AAC · MP4', 11.2, true],
+  [sample('Full soundtrack of the short Dark Room', 'Trilha completa do curta Sala Escura'), 'YouTube', planMp3.summary, 15.1, false],
 ].map(([title, platform, summary, mb, exists], index) => ({
   id: `h${index}`,
   url: SAMPLE.url,

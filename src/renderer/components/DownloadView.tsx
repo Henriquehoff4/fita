@@ -8,6 +8,7 @@ import { FilmFrames } from './FitaStrip';
 import { IconClipboard, IconClose } from './Icons';
 import { OptionsPanel } from './OptionsPanel';
 import { QueueRail } from './QueueRail';
+import { t } from '../../shared/i18n';
 
 export type Analysis =
   | { kind: 'idle' }
@@ -34,7 +35,7 @@ function Thumbnail({ info }: { info: VideoInfo }) {
 
 function MediaCard({ info }: { info: VideoInfo }) {
   return (
-    <section className="card media reveal" aria-label="Vídeo analisado">
+    <section className="card media reveal" aria-label={t('Analyzed video')}>
       <Thumbnail info={info} />
       <div className="media-text">
         <h2 className="media-title" title={info.title}>
@@ -42,21 +43,21 @@ function MediaCard({ info }: { info: VideoInfo }) {
         </h2>
         <dl className="media-meta">
           <div>
-            <dt>Duração</dt>
+            <dt>{t('Length')}</dt>
             <dd className="num">{formatDuration(info.duration)}</dd>
           </div>
           <div>
-            <dt>Origem</dt>
+            <dt>{t('Source')}</dt>
             <dd>{info.platform}</dd>
           </div>
           {info.uploader && (
             <div className="media-author">
-              <dt>Autor</dt>
+              <dt>{t('Author')}</dt>
               <dd title={info.uploader}>{info.uploader}</dd>
             </div>
           )}
         </dl>
-        {info.fromPlaylist && <p className="media-note">Este link é uma lista. Só o primeiro vídeo será baixado.</p>}
+        {info.fromPlaylist && <p className="media-note">{t('This link is a list. Only the first video will be downloaded.')}</p>}
       </div>
     </section>
   );
@@ -64,10 +65,10 @@ function MediaCard({ info }: { info: VideoInfo }) {
 
 function LoadingCards() {
   return (
-    <section className="card media" aria-busy="true" aria-label="Analisando o link">
+    <section className="card media" aria-busy="true" aria-label={t('Analyzing the link')}>
       <FilmFrames running />
       <p className="analyzing" role="status">
-        Lendo as opções deste vídeo
+        {t('Reading the options for this video')}
       </p>
     </section>
   );
@@ -77,14 +78,14 @@ function Welcome({ recent, onPick }: { recent: HistoryEntry[]; onPick: (url: str
   return (
     <section className="card welcome">
       <FilmFrames />
-      <p className="welcome-text">Funciona com YouTube, TikTok, Instagram, X, Facebook, Reddit, Vimeo, Twitch e mais de mil outros sites. Ctrl+V em qualquer ponto da janela também cola o link.</p>
+      <p className="welcome-text">{t('Works with YouTube, TikTok, Instagram, X, Facebook, Reddit, Vimeo, Twitch and more than a thousand other sites. Ctrl+V anywhere in the window also pastes the link.')}</p>
       {recent.length > 0 && (
         <div className="recent">
-          <h2>Baixados por último</h2>
+          <h2>{t('Recently downloaded')}</h2>
           <ul>
             {recent.slice(0, 4).map((entry) => (
               <li key={entry.id}>
-                <button className="recent-row" onClick={() => onPick(entry.url)} title="Abrir as opções deste vídeo de novo">
+                <button className="recent-row" onClick={() => onPick(entry.url)} title={t('Open the options for this video again')}>
                   <span className="recent-title">{entry.title}</span>
                   <span className="recent-meta">{entry.platform}</span>
                 </button>
@@ -204,7 +205,7 @@ export function DownloadView({
           }}
         >
           <h1>
-            <label htmlFor="link">Cole o link do vídeo</label>
+            <label htmlFor="link">{t('Paste the video link')}</label>
           </h1>
           <div className="link-bar">
             <input
@@ -219,17 +220,17 @@ export function DownloadView({
               onChange={(event) => setValue(event.target.value)}
             />
             {value && (
-              <button type="button" className="icon-button" onClick={clear} aria-label="Limpar o link" title="Limpar">
+              <button type="button" className="icon-button" onClick={clear} aria-label={t('Clear the link')} title={t('Clear')}>
                 <IconClose />
               </button>
             )}
             {typed ? (
               <button type="submit" className="primary">
-                Analisar
+                {t('Analyze')}
               </button>
             ) : (
               <button type="button" className={hasResult ? 'secondary' : 'primary'} onClick={() => void pasteFromClipboard()}>
-                <IconClipboard /> Colar
+                <IconClipboard /> {t('Paste')}
               </button>
             )}
           </div>
@@ -238,10 +239,10 @@ export function DownloadView({
         {(missingTool || missingFfmpeg) && (
           <div className="setup-note" role="status">
             <p>
-              {missingTool ? 'Falta instalar o yt-dlp, que faz os downloads.' : 'Falta instalar o ffmpeg, que junta o vídeo e o áudio.'}
+              {missingTool ? t('yt-dlp, which does the downloading, is not installed yet.') : t('ffmpeg, which joins video and audio, is not installed yet.')}
             </p>
             <button className="text-button" onClick={onOpenSettings}>
-              Instalar em Ajustes
+              {t('Install in Settings')}
             </button>
           </div>
         )}
@@ -253,12 +254,12 @@ export function DownloadView({
             <ErrorNote title={analysis.error.title} hint={analysis.error.hint} detail={analysis.error.detail}>
               {extractUrl(analysis.url) && analysis.error.code !== 'invalid-link' && (
                 <button className="text-button" onClick={() => void analyze(analysis.url)}>
-                  Tentar de novo
+                  {t('Try again')}
                 </button>
               )}
               {SETTINGS_ERRORS.has(analysis.error.code) && (
                 <button className="text-button" onClick={onOpenSettings}>
-                  Abrir Ajustes
+                  {t('Open Settings')}
                 </button>
               )}
             </ErrorNote>

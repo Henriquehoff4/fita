@@ -4,12 +4,13 @@ import type { QueueItem } from '../../shared/types';
 import { ErrorNote } from './Choice';
 import { FitaStrip } from './FitaStrip';
 import { IconClose, IconFolder, IconPlay, IconRetry } from './Icons';
+import { t } from '../../shared/i18n';
 
 function transferLine(item: QueueItem): string {
   return [
-    item.total ? `${formatBytes(item.downloaded)} de ${formatBytes(item.total)}` : '',
+    item.total ? t('{0} of {1}', formatBytes(item.downloaded), formatBytes(item.total)) : '',
     formatSpeed(item.speed),
-    item.eta !== null ? `faltam ${formatEta(item.eta)}` : '',
+    item.eta !== null ? t('{0} left', formatEta(item.eta)) : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -28,25 +29,25 @@ function Row({ item, onOpenSettings }: { item: QueueItem; onOpenSettings: () => 
         <div className="queue-actions">
           {item.status === 'done' && item.filePath && (
             <>
-              <button className="icon-button" onClick={() => void window.fita.openQueueFile(item.id)} aria-label={`Abrir ${item.title}`} title="Abrir">
+              <button className="icon-button" onClick={() => void window.fita.openQueueFile(item.id)} aria-label={t('Open {0}', item.title)} title={t('Open')}>
                 <IconPlay />
               </button>
-              <button className="icon-button" onClick={() => void window.fita.showQueueFile(item.id)} aria-label={`Mostrar ${item.title} na pasta`} title="Mostrar na pasta">
+              <button className="icon-button" onClick={() => void window.fita.showQueueFile(item.id)} aria-label={t('Show {0} in folder', item.title)} title={t('Show in folder')}>
                 <IconFolder />
               </button>
             </>
           )}
           {(item.status === 'error' || item.status === 'canceled') && (
-            <button className="icon-button" onClick={() => void window.fita.retry(item.id)} aria-label={`Tentar de novo: ${item.title}`} title="Tentar de novo">
+            <button className="icon-button" onClick={() => void window.fita.retry(item.id)} aria-label={t('Try again: {0}', item.title)} title={t('Try again')}>
               <IconRetry />
             </button>
           )}
           {active ? (
-            <button className="icon-button" onClick={() => void window.fita.cancel(item.id)} aria-label={`Cancelar ${item.title}`} title="Cancelar">
+            <button className="icon-button" onClick={() => void window.fita.cancel(item.id)} aria-label={t('Cancel {0}', item.title)} title={t('Cancel')}>
               <IconClose />
             </button>
           ) : (
-            <button className="icon-button" onClick={() => void window.fita.dismiss(item.id)} aria-label={`Tirar ${item.title} da fila`} title="Tirar da fila">
+            <button className="icon-button" onClick={() => void window.fita.dismiss(item.id)} aria-label={t('Remove {0} from the queue', item.title)} title={t('Remove from the queue')}>
               <IconClose />
             </button>
           )}
@@ -58,7 +59,7 @@ function Row({ item, onOpenSettings }: { item: QueueItem; onOpenSettings: () => 
         <ErrorNote title={item.error.title} hint={item.error.hint} detail={item.error.detail}>
           {['private', 'members', 'age', 'bot', 'login', 'cookies', 'ip-block', 'ffmpeg', 'no-ytdlp', 'extractor', 'unknown', 'disk', 'permission'].includes(item.error.code) && (
             <button className="text-button" onClick={onOpenSettings}>
-              Abrir Ajustes
+              {t('Open Settings')}
             </button>
           )}
         </ErrorNote>
@@ -88,11 +89,11 @@ export function QueueRail({ onOpenSettings }: { onOpenSettings: () => void }) {
     for (const item of items) {
       const previous = lastStatus.current.get(item.id);
       if (previous && previous !== item.status) {
-        if (item.status === 'done') setAnnouncement(`Concluído: ${item.title}`);
-        if (item.status === 'error') setAnnouncement(`Falhou: ${item.title}. ${item.error?.title ?? ''}`);
-        if (item.status === 'canceled') setAnnouncement(`Cancelado: ${item.title}`);
+        if (item.status === 'done') setAnnouncement(t('Finished: {0}', item.title));
+        if (item.status === 'error') setAnnouncement(t('Failed: {0}. {1}', item.title, item.error?.title ?? ''));
+        if (item.status === 'canceled') setAnnouncement(t('Cancelled: {0}', item.title));
       }
-      if (!previous && item.status === 'queued') setAnnouncement(`Na fila: ${item.title}`);
+      if (!previous && item.status === 'queued') setAnnouncement(t('Queued: {0}', item.title));
       lastStatus.current.set(item.id, item.status);
     }
   }, [items]);
@@ -101,22 +102,22 @@ export function QueueRail({ onOpenSettings }: { onOpenSettings: () => void }) {
   const active = items.length - finished;
 
   return (
-    <aside className="rail" aria-label="Fila de downloads">
+    <aside className="rail" aria-label={t('Download queue')}>
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
       <div className="rail-head">
         <h2>
-          Fila {active > 0 && <span className="count num">{active}</span>}
+          {t('Queue')} {active > 0 && <span className="count num">{active}</span>}
         </h2>
         {finished > 0 && (
           <button className="text-button" onClick={() => void window.fita.clearFinished()}>
-            Limpar finalizados
+            {t('Clear finished')}
           </button>
         )}
       </div>
       {items.length === 0 ? (
-        <p className="rail-empty">Nenhum download agora. O que você baixar aparece aqui, com o progresso.</p>
+        <p className="rail-empty">{t('No downloads right now. What you download shows up here, with its progress.')}</p>
       ) : (
         <ul className="queue-list">
           {items.map((item) => (

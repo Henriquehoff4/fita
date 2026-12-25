@@ -1,5 +1,6 @@
 import { POST_PREFIX, PROGRESS_PREFIX } from './args';
 import type { DownloadPlan } from './types';
+import { t, type Message } from './i18n';
 
 export interface ProgressSnapshot {
   segmentFractions: number[];
@@ -14,14 +15,14 @@ export interface ProgressSnapshot {
 
 const FINALIZE_SHARE = 0.03;
 
-const POST_LABELS: Record<string, string> = {
-  Merger: 'Juntando vídeo e áudio',
-  ExtractAudio: 'Convertendo o áudio',
-  VideoRemuxer: 'Ajustando o formato',
-  Metadata: 'Gravando as informações',
-  FixupM3u8: 'Ajustando o arquivo',
-  FixupM4a: 'Ajustando o arquivo',
-  FixupStretched: 'Ajustando o arquivo',
+const POST_LABELS: Record<string, Message> = {
+  Merger: 'Joining video and audio',
+  ExtractAudio: 'Converting the audio',
+  VideoRemuxer: 'Adjusting the format',
+  Metadata: 'Writing the information',
+  FixupM3u8: 'Adjusting the file',
+  FixupM4a: 'Adjusting the file',
+  FixupStretched: 'Adjusting the file',
 };
 
 const parseNumber = (value: string | undefined): number | null => {
@@ -33,7 +34,7 @@ export function createProgressTracker(plan: DownloadPlan) {
   const segments = plan.segments.map((segment) => ({ ...segment, seenBytes: segment.bytes }));
   const fractions = segments.map(() => 0);
   let finalizing = false;
-  let stage = segments[0] ? `Baixando ${segments[0].label}` : 'Baixando';
+  let stage = segments[0] ? t('Downloading {0}', segments[0].label) : t('Downloading');
   let speed: number | null = null;
 
   const snapshot = (): ProgressSnapshot => {
@@ -63,7 +64,7 @@ export function createProgressTracker(plan: DownloadPlan) {
         const index = segments.findIndex((segment) => segment.formatId === formatId);
         if (index === -1) return null;
         const segment = segments[index];
-        stage = `Baixando ${segment.label}`;
+        stage = t('Downloading {0}', segment.label);
         const downloadedBytes = parseNumber(downloadedRaw);
         const totalBytes = parseNumber(totalRaw) ?? parseNumber(estimateRaw);
         if (totalBytes) segment.seenBytes = totalBytes;
@@ -81,7 +82,7 @@ export function createProgressTracker(plan: DownloadPlan) {
         if (status === 'finished' || !label) return null;
         fractions.fill(1);
         finalizing = true;
-        stage = label;
+        stage = t(label);
         return snapshot();
       }
       return null;

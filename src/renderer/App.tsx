@@ -4,13 +4,14 @@ import { DownloadView, type Analysis } from './components/DownloadView';
 import { HistoryView } from './components/HistoryView';
 import { Mark } from './components/Icons';
 import { SettingsView } from './components/SettingsView';
+import { t } from '../shared/i18n';
 
 type View = 'download' | 'history' | 'settings';
 
 const NAV: { id: View; label: string }[] = [
-  { id: 'download', label: 'Baixar' },
-  { id: 'history', label: 'Histórico' },
-  { id: 'settings', label: 'Ajustes' },
+  { id: 'download', label: t('Download') },
+  { id: 'history', label: t('History') },
+  { id: 'settings', label: t('Settings') },
 ];
 
 export function App() {
@@ -38,7 +39,7 @@ export function App() {
           <Mark />
           <span className="wordmark">Fita</span>
         </div>
-        <nav aria-label="Principal">
+        <nav aria-label={t('Main')}>
           {NAV.map((item) => (
             <button key={item.id} className="nav-link" aria-current={view === item.id ? 'page' : undefined} onClick={() => setView(item.id)}>
               {item.label}

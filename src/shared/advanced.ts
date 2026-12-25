@@ -11,6 +11,7 @@ import {
 } from './plan';
 import { audioSources, audioStreams, videoStreams } from './presets';
 import type { AudioCodec, Container, DownloadPlan, Stream, VideoCodec, VideoInfo } from './types';
+import { locale, t } from './i18n';
 
 export interface Option {
   value: string;
@@ -64,9 +65,9 @@ function vcodecLabel(key: string): string {
 }
 
 function languageLabel(code: string): string {
-  if (code === 'default') return 'Padrão';
+  if (code === 'default') return t('Default');
   try {
-    const name = new Intl.DisplayNames(['pt-BR'], { type: 'language' }).of(code);
+    const name = new Intl.DisplayNames([locale()], { type: 'language' }).of(code);
     return name ? name[0].toUpperCase() + name.slice(1) : code;
   } catch {
     return code;
@@ -88,8 +89,8 @@ export function buildAdvanced(info: VideoInfo, wanted: AdvancedSelection): Advan
   const sources = audioSources(info).filter((s) => s.acodec);
 
   const modes: Option[] = [];
-  if (videos.length) modes.push({ value: 'video', label: 'Vídeo' });
-  if (sources.length) modes.push({ value: 'audio', label: 'Só áudio' });
+  if (videos.length) modes.push({ value: 'video', label: t('Video') });
+  if (sources.length) modes.push({ value: 'audio', label: t('Audio only') });
   const mode = pick(modes, wanted.mode) || 'video';
 
   const qualityValues = uniq(videos.map(qualityKey)).sort((a, b) => (Number(b) || 0) - (Number(a) || 0));

@@ -1,5 +1,7 @@
-const ONE_DECIMAL = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const INTEGER = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+import { locale, t } from './i18n';
+
+const ONE_DECIMAL = { format: (value: number) => value.toLocaleString(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) };
+const INTEGER = { format: (value: number) => value.toLocaleString(locale(), { maximumFractionDigits: 0 }) };
 
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes === null || bytes === undefined) return '—';
@@ -12,7 +14,7 @@ export function formatBytes(bytes: number | null | undefined): string {
 }
 
 export const formatSize = (bytes: number | null, exact: boolean): string =>
-  bytes === null ? 'Tamanho desconhecido' : `${exact ? '' : '~'}${formatBytes(bytes)}`;
+  bytes === null ? t('Unknown size') : `${exact ? '' : '~'}${formatBytes(bytes)}`;
 
 export const formatSpeed = (bytesPerSecond: number | null): string => (bytesPerSecond ? `${formatBytes(bytesPerSecond)}/s` : '');
 
@@ -28,8 +30,8 @@ export function formatDuration(seconds: number | null): string {
 export function formatEta(seconds: number | null): string {
   if (seconds === null) return '';
   if (seconds < 60) return `${Math.max(1, seconds)} s`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`;
-  return `${Math.floor(seconds / 3600)} h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')} min`;
+  if (seconds < 3600) return t('{0} min {1} s', Math.floor(seconds / 60), String(seconds % 60).padStart(2, '0'));
+  return t('{0} h {1} min', Math.floor(seconds / 3600), String(Math.floor((seconds % 3600) / 60)).padStart(2, '0'));
 }
 
 export function versionAgeDays(version: string | null, now = new Date()): number | null {

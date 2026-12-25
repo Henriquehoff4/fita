@@ -2,7 +2,7 @@
   "name": "fita",
   "productName": "Fita",
   "version": "1.0.0",
-  "description": "Baixe vídeos de redes sociais colando um link",
+  "description": "Download videos from social networks by pasting a link",
   "author": "Henrique Hoffmann",
   "private": true,
   "license": "MIT",
