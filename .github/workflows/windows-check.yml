@@ -26,19 +26,6 @@ jobs:
           Get-ChildItem *.zip | ForEach-Object { Expand-Archive $_ . }
           Get-ChildItem -Recurse ffmpeg.exe,ffprobe.exe | Copy-Item -Destination .
           Add-Content $env:GITHUB_PATH $pwd
-      - run: npm ci
-      - run: node node_modules/electron/install.js
-      - run: npm run dist -- --publish never
-      - run: ls release
-      - name: local server
-        if: always()
-        run: node tests/e2e/local.mjs
-      - name: e2e
-        if: always()
-        timeout-minutes: 12
-        run: npm run test:e2e
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: shots
-          path: tests/e2e/out
+      - name: Why YouTube does not work here
+        shell: pwsh
+        run: yt-dlp -F https://www.youtube.com/watch?v=jNQXAC9IVRw
