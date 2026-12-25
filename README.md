@@ -22,8 +22,8 @@ Taken with sample data.
 
 Download it from [Releases](https://github.com/Henriquehoff4/fita/releases):
 
-- `Fita.Setup.1.0.0.exe`: installer.
-- `Fita-1.0.0-portatil.exe`: portable, nothing to install.
+- `Fita.Setup.1.1.0.exe`: installer.
+- `Fita-1.1.0-portatil.exe`: portable, nothing to install.
 
 The app is not code signed, so SmartScreen may warn you the first time. Choose "More info" and then "Run anyway".
 
