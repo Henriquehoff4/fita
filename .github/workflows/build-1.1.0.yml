@@ -1,0 +1,51 @@
+name: Build 1.1.0
+on:
+  push:
+    branches: [build-1.1.0]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: c927788b9ea6155573eed995048ac369703a4157
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tools
+        shell: pwsh
+        run: |
+          mkdir t | Out-Null; cd t
+          gh release download -R yt-dlp/yt-dlp -p yt-dlp.exe
+          gh release download latest -R BtbN/FFmpeg-Builds -p 'ffmpeg-master-latest-win64-gpl.zip'
+          gh release download -R denoland/deno -p 'deno-x86_64-pc-windows-msvc.zip'
+          Get-ChildItem *.zip | ForEach-Object { Expand-Archive $_ . }
+          Get-ChildItem -Recurse ffmpeg.exe,ffprobe.exe | Copy-Item -Destination .
+          Add-Content $env:GITHUB_PATH $pwd
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run dist -- --publish never
+      - run: ls release
+      - name: Opens
+        shell: pwsh
+        run: |
+          $p = Start-Process release/win-unpacked/Fita.exe -PassThru; Start-Sleep 15; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowHandle -eq 0) { throw 'did not open' }; Write-Host "window: $($p.MainWindowTitle)"; Stop-Process $p -Force
+      - shell: pwsh
+        run: Get-FileHash 'release/Fita Setup 1.1.0.exe','release/Fita-1.1.0-portatil.exe' | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/Fita Setup 1.1.0.exe
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/Fita-1.1.0-portatil.exe
+          archive: false
+          if-no-files-found: error
