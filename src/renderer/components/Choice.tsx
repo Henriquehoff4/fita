@@ -1,4 +1,5 @@
 import type { Option } from '../../shared/advanced';
+import { t } from '../../shared/i18n';
 
 export function ChipGroup({
   label,
@@ -37,7 +38,7 @@ export function ErrorNote({ title, hint, detail, children }: { title: string; hi
       {children && <div className="error-actions">{children}</div>}
       {detail && (
         <details className="error-detail">
-          <summary>Detalhes técnicos</summary>
+          <summary>{t('Technical details')}</summary>
           <pre>{detail}</pre>
         </details>
       )}

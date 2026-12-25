@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebStream } from 'node:stream/web';
 import type { InstallProgress, ToolState, ToolsStatus, UpdateResult } from '../shared/types';
 import { runForOutput } from './process';
+import { t } from '../shared/i18n';
 
 const IS_WIN = process.platform === 'win32';
 const EXE = IS_WIN ? '.exe' : '';
@@ -27,7 +28,7 @@ function findOnPath(name: string): string | null {
 
 async function download(url: string, target: string, onFraction: (fraction: number | null) => void): Promise<string> {
   const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10 * 60 * 1000) });
-  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status} em ${url}`);
+  if (!response.ok || !response.body) throw new Error(t('HTTP {0} at {1}', response.status, url));
   const total = Number(response.headers.get('content-length')) || null;
   const hash = createHash('sha256');
   let received = 0;
@@ -43,17 +44,17 @@ async function download(url: string, target: string, onFraction: (fraction: numb
 
 async function expectedHash(url: string, asset: string): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
+  if (!response.ok) throw new Error(t('HTTP {0} at {1}', response.status, url));
   const line = (await response.text()).split(/\r?\n/).find((row) => row.trim().split(/\s+/)[1]?.replace(/^[*.\/]+/, '') === asset);
   const hash = line?.trim().split(/\s+/)[0];
-  if (!hash) throw new Error(`Soma de verificação ausente para ${asset}`);
+  if (!hash) throw new Error(t('Missing checksum for {0}', asset));
   return hash.toLowerCase();
 }
 
 async function latestTag(): Promise<string> {
   const response = await fetch(`${YTDLP_BASE}/latest`, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   const tag = response.headers.get('location')?.match(/\/tag\/([^/?#]+)/)?.[1];
-  if (!tag) throw new Error('Não foi possível descobrir a última versão do yt-dlp');
+  if (!tag) throw new Error(t('Could not find out the latest yt-dlp version'));
   return tag;
 }
 
@@ -116,26 +117,26 @@ export class Tools {
       report({ tool: 'ytdlp', phase: 'verifying', fraction: null });
       if (actual !== expected) {
         await fs.rm(temp, { force: true });
-        throw new Error('A soma de verificação do yt-dlp não confere. O arquivo foi descartado.');
+        throw new Error(t('The yt-dlp checksum does not match. The file was discarded.'));
       }
       if (!IS_WIN) await fs.chmod(temp, 0o755);
       const version = (await runForOutput(temp, ['--version'], 60000))?.trim();
       if (!version) {
         await fs.rm(temp, { force: true });
-        throw new Error('O novo yt-dlp não abriu. A versão atual foi mantida.');
+        throw new Error(t('The new yt-dlp did not open. The current version was kept.'));
       }
       report({ tool: 'ytdlp', phase: 'installing', fraction: null });
       await fs.rename(temp, this.managed('yt-dlp'));
       await this.status(true);
       return { ok: true, updated: true, version };
     } catch (error) {
-      return { ok: false, error: { code: 'update', title: 'O yt-dlp não pôde ser atualizado', hint: 'Verifique a sua internet e tente de novo.', detail: String(error) } };
+      return { ok: false, error: { code: 'update', title: t('yt-dlp could not be updated'), hint: t('Check your internet connection and try again.'), detail: String(error) } };
     }
   }
 
   async installFfmpeg(report: Report): Promise<UpdateResult> {
     if (!IS_WIN) {
-      return { ok: false, error: { code: 'ffmpeg', title: 'Instale o ffmpeg pelo sistema', hint: 'Use o gerenciador de pacotes do seu sistema e reabra o app.' } };
+      return { ok: false, error: { code: 'ffmpeg', title: t('Install ffmpeg through your system'), hint: t('Use your system\'s package manager and reopen the app.') } };
     }
     const work = path.join(this.binDir, 'ffmpeg-install');
     try {
@@ -148,19 +149,19 @@ export class Tools {
         report({ tool: 'ffmpeg', phase: 'downloading', fraction }),
       );
       report({ tool: 'ffmpeg', phase: 'verifying', fraction: null });
-      if (actual !== expected) throw new Error('A soma de verificação do ffmpeg não confere. O arquivo foi descartado.');
+      if (actual !== expected) throw new Error(t('The ffmpeg checksum does not match. The file was discarded.'));
       report({ tool: 'ffmpeg', phase: 'installing', fraction: null });
       const tar = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-      if ((await runForOutput(tar, ['-xf', zip, '-C', work], 180000)) === null) throw new Error('Não foi possível extrair o ffmpeg.');
+      if ((await runForOutput(tar, ['-xf', zip, '-C', work], 180000)) === null) throw new Error(t('Could not extract ffmpeg.'));
       const folder = (await fs.readdir(work, { withFileTypes: true })).find((entry) => entry.isDirectory());
-      if (!folder) throw new Error('O pacote do ffmpeg veio vazio.');
+      if (!folder) throw new Error(t('The ffmpeg package was empty.'));
       for (const name of ['ffmpeg.exe', 'ffprobe.exe']) {
         await fs.copyFile(path.join(work, folder.name, 'bin', name), path.join(this.binDir, name));
       }
       const status = await this.status(true);
       return { ok: true, updated: true, version: status.ffmpeg.version ?? 'instalado' };
     } catch (error) {
-      return { ok: false, error: { code: 'update', title: 'O ffmpeg não pôde ser instalado', hint: 'Verifique a sua internet e tente de novo.', detail: String(error) } };
+      return { ok: false, error: { code: 'update', title: t('ffmpeg could not be installed'), hint: t('Check your internet connection and try again.'), detail: String(error) } };
     } finally {
       await fs.rm(work, { recursive: true, force: true }).catch(() => undefined);
     }

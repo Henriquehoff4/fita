@@ -32,7 +32,7 @@ function probe(file) {
 async function launch(userData, folder, env = {}) {
   mkdirSync(userData, { recursive: true });
   writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({ folder, concurrency: 2, cookies: 'none' }));
-  const app = await electron.launch({ args: [root], env: { ...process.env, FITA_USER_DATA: userData, ...env } });
+  const app = await electron.launch({ args: [root, '--lang=pt-BR'], env: { ...process.env, FITA_USER_DATA: userData, ...env } });
   const page = await app.firstWindow();
   page.on('console', (message) => {
     if (message.type() === 'error') console.log(`  console: ${message.text()}`);

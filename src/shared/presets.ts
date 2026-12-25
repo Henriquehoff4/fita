@@ -1,5 +1,6 @@
 import { audioPlan, defaultMp3Rate, videoContainers, videoPlan } from './plan';
 import type { DownloadPlan, Stream, VideoCodec, VideoInfo } from './types';
+import { t } from './i18n';
 
 export type PresetId = 'best' | 'high' | 'medium' | 'low' | 'mp3';
 
@@ -11,11 +12,21 @@ export interface Preset {
 }
 
 const NAMES: Record<PresetId, string> = {
-  best: 'Melhor disponível',
-  high: 'Alta qualidade',
-  medium: 'Média qualidade',
-  low: 'Baixa qualidade',
-  mp3: 'Somente áudio (MP3)',
+  get best() {
+    return t('Best available');
+  },
+  get high() {
+    return t('High quality');
+  },
+  get medium() {
+    return t('Medium quality');
+  },
+  get low() {
+    return t('Low quality');
+  },
+  get mp3() {
+    return t('Audio only (MP3)');
+  },
 };
 
 const BEST_RANK: Record<VideoCodec, number> = { av1: 4, vp9: 4, h265: 3, h264: 2, vp8: 1, other: 0, unknown: 0 };
@@ -106,7 +117,7 @@ export function buildPresets(info: VideoInfo): Preset[] {
 
   const best = pickBest(videos);
   const bestPlan = best ? buildVideo(info, best, 'best') : null;
-  presets.push({ id: 'best', name: NAMES.best, plan: bestPlan, unavailable: best ? undefined : 'Este link só tem áudio' });
+  presets.push({ id: 'best', name: NAMES.best, plan: bestPlan, unavailable: best ? undefined : t('This link only has audio') });
 
   const measured = videos.some((s) => s.quality !== null);
   const byRate = measured ? [] : [...videos].sort(by<Stream>((s) => s.tbr ?? 0));
@@ -127,14 +138,14 @@ export function buildPresets(info: VideoInfo): Preset[] {
         id: tier,
         name: NAMES[tier],
         plan: null,
-        unavailable: videos.length ? 'Este vídeo não tem esta qualidade' : 'Este link só tem áudio',
+        unavailable: videos.length ? t('This video does not have this quality') : t('This link only has audio'),
       });
       return;
     }
     const plan = buildVideo(info, chosen, tier);
     const twin = taken.find((other) => other.plan.formatIds[0] === plan.formatIds[0]);
     if (twin) {
-      presets.push({ id: tier, name: NAMES[tier], plan: null, unavailable: `Igual a ${twin.name}` });
+      presets.push({ id: tier, name: NAMES[tier], plan: null, unavailable: t('Same as {0}', twin.name) });
       return;
     }
     taken.push({ name: NAMES[tier], plan });
@@ -145,7 +156,7 @@ export function buildPresets(info: VideoInfo): Preset[] {
   presets.push(
     source
       ? { id: 'mp3', name: NAMES.mp3, plan: audioPlan(source, 'mp3', defaultMp3Rate(source.abr), info.duration) }
-      : { id: 'mp3', name: NAMES.mp3, plan: null, unavailable: 'Este vídeo não tem áudio' },
+      : { id: 'mp3', name: NAMES.mp3, plan: null, unavailable: t('This video has no audio') },
   );
   return presets;
 }

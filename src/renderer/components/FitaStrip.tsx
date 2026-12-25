@@ -1,4 +1,5 @@
 import type { QueueItem } from '../../shared/types';
+import { t } from '../../shared/i18n';
 
 const TOTAL_CELLS = 32;
 const FINALIZE_CELLS = 2;
@@ -41,7 +42,7 @@ export function FitaStrip({ item }: { item: QueueItem }) {
     <div
       className={`strip${dimmed ? ' is-dimmed' : ''}`}
       role="progressbar"
-      aria-label={`Progresso de ${item.title}`}
+      aria-label={t('Progress of {0}', item.title)}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}

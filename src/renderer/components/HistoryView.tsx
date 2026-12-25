@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatBytes } from '../../shared/display';
 import type { HistoryEntry } from '../../shared/types';
 import { IconDownload, IconFolder, IconPlay, IconSearch, IconTrash } from './Icons';
+import { locale, t } from '../../shared/i18n';
 
-const DATE = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const DATE = new Intl.DateTimeFormat(locale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 function Thumb({ entry }: { entry: HistoryEntry }) {
   const [failed, setFailed] = useState(false);
@@ -30,9 +31,9 @@ export function HistoryView({ onDownloadAgain }: { onDownloadAgain: (url: string
   }, [confirming]);
 
   const visible = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase('pt-BR');
+    const term = query.trim().toLocaleLowerCase(locale());
     if (!entries) return [];
-    return term ? entries.filter((entry) => `${entry.title} ${entry.platform}`.toLocaleLowerCase('pt-BR').includes(term)) : entries;
+    return term ? entries.filter((entry) => `${entry.title} ${entry.platform}`.toLocaleLowerCase(locale()).includes(term)) : entries;
   }, [entries, query]);
 
   const clearAll = async () => {
@@ -47,34 +48,34 @@ export function HistoryView({ onDownloadAgain }: { onDownloadAgain: (url: string
   return (
     <main className="page">
       <div className="page-head">
-        <h1>Histórico</h1>
+        <h1>{t('History')}</h1>
         {entries && entries.length > 0 && (
           <button className="text-button" onClick={() => void clearAll()}>
-            {confirming ? 'Confirmar: limpar a lista' : 'Limpar histórico'}
+            {confirming ? t('Confirm: clear the list') : t('Clear history')}
           </button>
         )}
       </div>
-      <p className="page-sub">Limpar o histórico apaga só esta lista. Os arquivos continuam na pasta.</p>
+      <p className="page-sub">{t('Clearing the history only deletes this list. The files stay in the folder.')}</p>
 
       {entries && entries.length > 0 && (
         <div className="history-toolbar">
           <label className="search">
             <IconSearch />
-            <span className="sr-only">Buscar no histórico</span>
-            <input type="search" placeholder="Buscar por título ou site" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <span className="sr-only">{t('Search the history')}</span>
+            <input type="search" placeholder={t('Search by title or site')} value={query} onChange={(event) => setQuery(event.target.value)} />
           </label>
           <p className="history-count num">
-            {visible.length} {visible.length === 1 ? 'arquivo' : 'arquivos'}
+            {visible.length === 1 ? t('1 file') : t('{0} files', visible.length)}
           </p>
         </div>
       )}
 
       {entries && entries.length === 0 && (
         <div className="card empty-card">
-          <p>Nada baixado até agora. Cada download concluído fica guardado aqui.</p>
+          <p>{t('Nothing downloaded yet. Every finished download is kept here.')}</p>
         </div>
       )}
-      {entries && entries.length > 0 && visible.length === 0 && <p className="empty-inline">Nenhum arquivo com “{query}”.</p>}
+      {entries && entries.length > 0 && visible.length === 0 && <p className="empty-inline">{t('No file with “{0}”.', query)}</p>}
 
       <ul className="history-list">
         {visible.map((entry) => (
@@ -86,7 +87,7 @@ export function HistoryView({ onDownloadAgain }: { onDownloadAgain: (url: string
               </p>
               <p className="history-meta">
                 {entry.platform} · {entry.summary}
-                {entry.exists === false && <span className="history-missing"> · Arquivo não encontrado</span>}
+                {entry.exists === false && <span className="history-missing"> {t('· File not found')}</span>}
               </p>
             </div>
             <div className="history-figures num">
@@ -94,16 +95,16 @@ export function HistoryView({ onDownloadAgain }: { onDownloadAgain: (url: string
               <span className="history-date">{DATE.format(new Date(entry.finishedAt))}</span>
             </div>
             <div className="history-actions">
-              <button className="icon-button" disabled={entry.exists === false} onClick={() => void window.fita.openHistoryFile(entry.id)} aria-label={`Abrir ${entry.title}`} title="Abrir">
+              <button className="icon-button" disabled={entry.exists === false} onClick={() => void window.fita.openHistoryFile(entry.id)} aria-label={t('Open {0}', entry.title)} title={t('Open')}>
                 <IconPlay />
               </button>
-              <button className="icon-button" disabled={entry.exists === false} onClick={() => void window.fita.showHistoryFile(entry.id)} aria-label={`Mostrar ${entry.title} na pasta`} title="Mostrar na pasta">
+              <button className="icon-button" disabled={entry.exists === false} onClick={() => void window.fita.showHistoryFile(entry.id)} aria-label={t('Show {0} in folder', entry.title)} title={t('Show in folder')}>
                 <IconFolder />
               </button>
-              <button className="icon-button" onClick={() => onDownloadAgain(entry.url)} aria-label={`Baixar de novo: ${entry.title}`} title="Baixar de novo">
+              <button className="icon-button" onClick={() => onDownloadAgain(entry.url)} aria-label={t('Download again: {0}', entry.title)} title={t('Download again')}>
                 <IconDownload />
               </button>
-              <button className="icon-button" onClick={() => void window.fita.removeHistory(entry.id).then(setEntries)} aria-label={`Tirar ${entry.title} do histórico`} title="Tirar do histórico">
+              <button className="icon-button" onClick={() => void window.fita.removeHistory(entry.id).then(setEntries)} aria-label={t('Remove {0} from the history', entry.title)} title={t('Remove from the history')}>
                 <IconTrash />
               </button>
             </div>

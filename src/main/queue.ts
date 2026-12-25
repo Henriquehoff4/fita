@@ -7,6 +7,7 @@ import { ERRORS, classifyError } from '../shared/errors';
 import { createProgressTracker } from '../shared/progress';
 import type { EnqueueRequest, HistoryEntry, QueueItem, Settings } from '../shared/types';
 import { eachLine, killTree, spawnHidden } from './process';
+import { t } from '../shared/i18n';
 
 const EMIT_INTERVAL = 120;
 
@@ -71,7 +72,7 @@ export class DownloadQueue {
         status: 'queued',
         segmentFractions: request.plan.segments.map(() => 0),
         fraction: 0,
-        stage: 'Na fila',
+        stage: t('Queued'),
         speed: null,
         eta: null,
         downloaded: null,
@@ -95,7 +96,7 @@ export class DownloadQueue {
   private fail(item: QueueItem, error: QueueItem['error']): void {
     item.status = 'error';
     item.error = error;
-    item.stage = 'Falhou';
+    item.stage = t('Failed');
     item.speed = null;
     item.eta = null;
     this.emitNow();
@@ -118,7 +119,7 @@ export class DownloadQueue {
     const settings = this.deps.settings();
     const tempDir = path.join(this.deps.tempRoot, item.id);
     item.status = 'downloading';
-    item.stage = 'Conectando';
+    item.stage = t('Connecting');
     const entry: Running = { child: null as unknown as ChildProcess, canceled: false };
     this.running.set(item.id, entry);
     this.emitNow();
@@ -174,7 +175,7 @@ export class DownloadQueue {
       await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
       if (entry.canceled) {
         item.status = 'canceled';
-        item.stage = 'Cancelado';
+        item.stage = t('Cancelled');
         item.speed = null;
         item.eta = null;
       } else if (code === 0 && !spawnError) {
@@ -193,7 +194,7 @@ export class DownloadQueue {
 
   private async complete(item: QueueItem, filePath: string | undefined): Promise<void> {
     item.status = 'done';
-    item.stage = 'Concluído';
+    item.stage = t('Finished');
     item.fraction = 1;
     item.segmentFractions = item.segmentFractions.map(() => 1);
     item.speed = null;
@@ -226,11 +227,11 @@ export class DownloadQueue {
     if (running) {
       running.canceled = true;
       if (running.child) killTree(running.child);
-      item.stage = 'Cancelando';
+      item.stage = t('Cancelling');
       this.emitNow();
     } else if (item.status === 'queued') {
       item.status = 'canceled';
-      item.stage = 'Cancelado';
+      item.stage = t('Cancelled');
       this.emitNow();
     }
   }
@@ -239,7 +240,7 @@ export class DownloadQueue {
     const item = this.find(id);
     if (!item || !['error', 'canceled'].includes(item.status)) return;
     item.status = 'queued';
-    item.stage = 'Na fila';
+    item.stage = t('Queued');
     item.error = undefined;
     item.fraction = 0;
     item.segmentFractions = item.plan.segments.map(() => 0);

@@ -5,18 +5,19 @@ import { buildPresets, type PresetId } from '../../shared/presets';
 import type { DownloadPlan, Settings, VideoInfo } from '../../shared/types';
 import { ChipGroup } from './Choice';
 import { IconCheck, IconFolder } from './Icons';
+import { t } from '../../shared/i18n';
 
 type Mode = 'simple' | 'advanced';
 
 function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
   return (
     <fieldset className="mode-switch" data-mode={mode}>
-      <legend className="sr-only">Modo de escolha</legend>
+      <legend className="sr-only">{t('How to choose')}</legend>
       <span className="mode-thumb" aria-hidden="true" />
       {(['simple', 'advanced'] as const).map((value) => (
         <label key={value}>
           <input type="radio" name="mode" checked={mode === value} onChange={() => onChange(value)} />
-          <span>{value === 'simple' ? 'Simples' : 'Avançado'}</span>
+          <span>{value === 'simple' ? t('Simple') : t('Advanced')}</span>
         </label>
       ))}
     </fieldset>
@@ -28,7 +29,7 @@ function SimpleMode({ info, selected, onSelect }: { info: VideoInfo; selected: P
   const largest = Math.max(1, ...presets.map((preset) => preset.plan?.size ?? 0));
   return (
     <fieldset className="presets swap">
-      <legend className="sr-only">Qualidade</legend>
+      <legend className="sr-only">{t('Quality')}</legend>
       {presets.map((preset) => {
         const size = preset.plan?.size ?? null;
         return (
@@ -46,7 +47,7 @@ function SimpleMode({ info, selected, onSelect }: { info: VideoInfo; selected: P
               <span className="preset-detail">{preset.plan?.summary ?? preset.unavailable}</span>
             </span>
             {preset.plan && (
-              <span className={`preset-size num${size === null ? ' is-unknown' : ''}`}>{size === null ? 'Tamanho não informado' : formatSize(size, preset.plan.sizeExact)}</span>
+              <span className={`preset-size num${size === null ? ' is-unknown' : ''}`}>{size === null ? t('Size not provided') : formatSize(size, preset.plan.sizeExact)}</span>
             )}
             {preset.plan && size !== null && (
               <span className="preset-bar" aria-hidden="true">
@@ -65,27 +66,27 @@ function AdvancedMode({ info, wanted, onChange }: { info: VideoInfo; wanted: Adv
   const { selection } = model;
   return (
     <div className="advanced swap">
-      <ChipGroup label="Conteúdo" name="adv-mode" options={model.modes} value={selection.mode} onChange={(mode) => onChange({ mode })} />
-      <ChipGroup label="Resolução" name="adv-quality" options={model.qualities} value={selection.quality} onChange={(quality) => onChange({ quality })} />
+      <ChipGroup label={t('Content')} name="adv-mode" options={model.modes} value={selection.mode} onChange={(mode) => onChange({ mode })} />
+      <ChipGroup label={t('Resolution')} name="adv-quality" options={model.qualities} value={selection.quality} onChange={(quality) => onChange({ quality })} />
       <ChipGroup label="FPS" name="adv-fps" options={model.fps} value={selection.fps} onChange={(fps) => onChange({ fps })} />
-      <ChipGroup label="Codec de vídeo" name="adv-vcodec" options={model.vcodecs} value={selection.vcodec} onChange={(vcodec) => onChange({ vcodec })} />
-      <ChipGroup label="Idioma do áudio" name="adv-language" options={model.languages} value={selection.language} onChange={(language) => onChange({ language })} />
-      <ChipGroup label="Codec de áudio" name="adv-acodec" options={model.acodecs} value={selection.acodec} onChange={(acodec) => onChange({ acodec })} />
-      <ChipGroup label="Bitrate de áudio" name="adv-abr" options={model.abrs} value={selection.abr} onChange={(abr) => onChange({ abr })} />
+      <ChipGroup label={t('Video codec')} name="adv-vcodec" options={model.vcodecs} value={selection.vcodec} onChange={(vcodec) => onChange({ vcodec })} />
+      <ChipGroup label={t('Audio language')} name="adv-language" options={model.languages} value={selection.language} onChange={(language) => onChange({ language })} />
+      <ChipGroup label={t('Audio codec')} name="adv-acodec" options={model.acodecs} value={selection.acodec} onChange={(acodec) => onChange({ acodec })} />
+      <ChipGroup label={t('Audio bitrate')} name="adv-abr" options={model.abrs} value={selection.abr} onChange={(abr) => onChange({ abr })} />
       {model.embeddedAudio && (
         <div className="chip-row">
-          <span className="chip-legend">Áudio</span>
-          <p className="chip-note">{model.embeddedAudio}, já incluso nesta versão do vídeo</p>
+          <span className="chip-legend">{t('Audio')}</span>
+          <p className="chip-note">{model.embeddedAudio}{t(', already included in this version of the video')}</p>
         </div>
       )}
       {model.noAudio && (
         <div className="chip-row">
-          <span className="chip-legend">Áudio</span>
-          <p className="chip-note">Este vídeo não tem áudio</p>
+          <span className="chip-legend">{t('Audio')}</span>
+          <p className="chip-note">{t('This video has no audio')}</p>
         </div>
       )}
-      <ChipGroup label="Formato final" name="adv-container" options={model.containers} value={selection.container} onChange={(container) => onChange({ container })} />
-      <ChipGroup label="Bitrate do MP3" name="adv-mp3" options={model.mp3Bitrates} value={selection.mp3Bitrate} onChange={(mp3Bitrate) => onChange({ mp3Bitrate })} />
+      <ChipGroup label={t('Final format')} name="adv-container" options={model.containers} value={selection.container} onChange={(container) => onChange({ container })} />
+      <ChipGroup label={t('MP3 bitrate')} name="adv-mp3" options={model.mp3Bitrates} value={selection.mp3Bitrate} onChange={(mp3Bitrate) => onChange({ mp3Bitrate })} />
     </div>
   );
 }
@@ -130,9 +131,9 @@ export function OptionsPanel({
   };
 
   return (
-    <section className="card options reveal" style={{ animationDelay: '60ms' }} aria-label="Opções de download">
+    <section className="card options reveal" style={{ animationDelay: '60ms' }} aria-label={t('Download options')}>
       <div className="options-head">
-        <h2>Como baixar</h2>
+        <h2>{t('How to download')}</h2>
         <ModeSwitch mode={mode} onChange={setMode} />
       </div>
       {mode === 'simple' ? (
@@ -141,17 +142,17 @@ export function OptionsPanel({
         <AdvancedMode info={info} wanted={wanted} onChange={(patch) => setWanted((current) => ({ ...current, ...patch }))} />
       )}
       <div className="action-bar">
-        <button className="folder-button" onClick={onChooseFolder} title={settings ? `Salvar em ${settings.folder}. Clique para trocar.` : undefined}>
+        <button className="folder-button" onClick={onChooseFolder} title={settings ? t('Save to {0}. Click to change.', settings.folder) : undefined}>
           <IconFolder />
           <span className="folder-path">{settings?.folder ?? '—'}</span>
-          <span className="folder-change">Trocar</span>
+          <span className="folder-change">{t('Change')}</span>
         </button>
         <div className="action-right">
           {mode === 'advanced' && plan && <span className="action-summary">{plan.summary}</span>}
           <button className={`primary download-button${queued ? ' is-queued' : ''}`} disabled={!plan} onClick={() => void download()}>
-            <span className="label-idle" aria-hidden={queued}>Baixar{plan?.size ? ` · ${plan.sizeExact ? '' : '~'}${formatBytes(plan.size)}` : ''}</span>
+            <span className="label-idle" aria-hidden={queued}>{t('Download')}{plan?.size ? ` · ${plan.sizeExact ? '' : '~'}${formatBytes(plan.size)}` : ''}</span>
             <span className="label-queued" aria-hidden={!queued}>
-              <IconCheck /> Na fila
+              <IconCheck /> {t('Queued')}
             </span>
           </button>
         </div>

@@ -1,4 +1,5 @@
 import type { AudioCodec, Container, DownloadPlan, PlanSegment, Stream, VideoCodec } from './types';
+import { t } from './i18n';
 
 export const VIDEO_LABEL: Record<VideoCodec, string> = {
   h264: 'H.264',
@@ -6,7 +7,9 @@ export const VIDEO_LABEL: Record<VideoCodec, string> = {
   av1: 'AV1',
   vp9: 'VP9',
   vp8: 'VP8',
-  other: 'Outro',
+  get other() {
+    return t('Other');
+  },
   unknown: 'Original',
 };
 
@@ -17,7 +20,9 @@ export const AUDIO_LABEL: Record<AudioCodec, string> = {
   vorbis: 'Vorbis',
   flac: 'FLAC',
   ac3: 'AC-3',
-  other: 'Outro',
+  get other() {
+    return t('Other');
+  },
   unknown: 'Original',
 };
 
@@ -103,12 +108,12 @@ export function videoPlan(video: Stream, audio: Stream | null, container: Contai
   const quality = qualityLabel(video);
   const { size, exact } = sumSize(useAudio ? [video, useAudio] : [video], duration);
   const segments: PlanSegment[] = [
-    { key: video.kind === 'combined' ? 'both' : 'video', label: `vídeo ${quality}`, formatId: video.id, bytes: streamBytes(video, duration) },
+    { key: video.kind === 'combined' ? 'both' : 'video', label: t('video {0}', quality), formatId: video.id, bytes: streamBytes(video, duration) },
   ];
-  if (useAudio) segments.push({ key: 'audio', label: 'áudio', formatId: useAudio.id, bytes: streamBytes(useAudio, duration) });
+  if (useAudio) segments.push({ key: 'audio', label: t('audio'), formatId: useAudio.id, bytes: streamBytes(useAudio, duration) });
 
   const effectiveAudio = useAudio?.acodec ?? video.acodec;
-  const codecs = [VIDEO_LABEL[video.vcodec ?? 'unknown'], effectiveAudio ? AUDIO_LABEL[effectiveAudio] : 'sem áudio'].join(' + ');
+  const codecs = [VIDEO_LABEL[video.vcodec ?? 'unknown'], effectiveAudio ? AUDIO_LABEL[effectiveAudio] : t('no audio')].join(' + ');
 
   return {
     mode: 'video',
@@ -137,13 +142,13 @@ export function audioPlan(source: Stream, container: Container, mp3Bitrate: numb
     summary: [
       containerLabel(container),
       rate ? `${rate} kbps` : null,
-      converts ? `convertido de ${AUDIO_LABEL[source.acodec ?? 'unknown']}` : null,
+      converts ? t('converted from {0}', AUDIO_LABEL[source.acodec ?? 'unknown']) : null,
     ]
       .filter(Boolean)
       .join(' · '),
     size,
     sizeExact: false,
-    segments: [{ key: 'audio', label: 'áudio', formatId: source.id, bytes }],
+    segments: [{ key: 'audio', label: t('audio'), formatId: source.id, bytes }],
     finalize: true,
   };
 }

@@ -9,6 +9,7 @@ import { Analyzer } from './analyze';
 import { DownloadQueue } from './queue';
 import { Store } from './store';
 import { Tools } from './tools';
+import { setLocale, t } from '../shared/i18n';
 
 const GROUND = '#0d0c0b';
 const OPENABLE = new Set(['.mp4', '.mkv', '.webm', '.mp3', '.m4a', '.opus', '.mov', '.flv', '.3gp', '.ts', '.m4v', '.ogg', '.aac', '.wav', '.flac']);
@@ -50,12 +51,12 @@ function createWindow(queue: DownloadQueue): void {
     if (quitting || queue.activeCount === 0) return;
     const choice = dialog.showMessageBoxSync(win!, {
       type: 'question',
-      buttons: ['Continuar baixando', 'Cancelar downloads e sair'],
+      buttons: [t('Keep downloading'), t('Cancel downloads and quit')],
       defaultId: 0,
       cancelId: 0,
       title: 'Fita',
-      message: `${queue.activeCount === 1 ? 'Há 1 download' : `Há ${queue.activeCount} downloads`} em andamento.`,
-      detail: 'Se sair agora, os downloads são cancelados e o que já foi baixado é apagado.',
+      message: queue.activeCount === 1 ? t('There is 1 download in progress.') : t('There are {0} downloads in progress.', queue.activeCount),
+      detail: t('If you quit now, the downloads are cancelled and what was already downloaded is deleted.'),
     });
     if (choice === 0) event.preventDefault();
     else quitting = true;
@@ -153,7 +154,7 @@ async function bootstrap(): Promise<void> {
   handle('settings:choose-folder', async () => {
     const current = store.getSettings();
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Escolher pasta de destino',
+      title: t('Choose the destination folder'),
       defaultPath: current.folder,
       properties: ['openDirectory', 'createDirectory'],
     });
@@ -182,5 +183,8 @@ async function bootstrap(): Promise<void> {
   });
 }
 
-void app.whenReady().then(bootstrap);
+void app.whenReady().then(() => {
+  setLocale(app.getLocale());
+  return bootstrap();
+});
 app.on('window-all-closed', () => app.quit());

@@ -3,9 +3,10 @@ import { versionAgeDays } from '../../shared/display';
 import type { CookieBrowser, FitaError, InstallProgress, Settings, ToolsStatus } from '../../shared/types';
 import { ChipGroup, ErrorNote } from './Choice';
 import { IconFolder } from './Icons';
+import { t } from '../../shared/i18n';
 
 const COOKIE_OPTIONS: { value: CookieBrowser; label: string }[] = [
-  { value: 'none', label: 'Não usar' },
+  { value: 'none', label: t('Do not use') },
   { value: 'firefox', label: 'Firefox' },
   { value: 'chrome', label: 'Chrome' },
   { value: 'edge', label: 'Edge' },
@@ -15,17 +16,17 @@ const COOKIE_OPTIONS: { value: CookieBrowser; label: string }[] = [
 ];
 
 const PHASE_LABEL: Record<InstallProgress['phase'], string> = {
-  checking: 'Procurando a última versão',
-  downloading: 'Baixando',
-  verifying: 'Conferindo o arquivo',
-  installing: 'Instalando',
+  checking: t('Looking for the latest version'),
+  downloading: t('Downloading'),
+  verifying: t('Checking the file'),
+  installing: t('Installing'),
 };
 
 function ageText(version: string | null): string {
   const days = versionAgeDays(version);
   if (days === null) return '';
-  if (days === 0) return 'lançada hoje';
-  return days === 1 ? 'lançada há 1 dia' : `lançada há ${days} dias`;
+  if (days === 0) return t('released today');
+  return days === 1 ? t('released 1 day ago') : t('released {0} days ago', days);
 }
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
@@ -65,7 +66,7 @@ function ToolRow({
         <p className="tool-name">{name}</p>
         <p className="tool-purpose">{purpose}</p>
         <p className="tool-version num">
-          {found ? version ?? 'Instalado' : 'Não instalado'}
+          {found ? version ?? t('Installed') : t('Not installed')}
           {note ? ` · ${note}` : ''}
         </p>
       </div>
@@ -108,7 +109,7 @@ export function SettingsView({
     setBusy(false);
     setProgress(null);
     if (result.ok) {
-      setMessage(result.updated ? `${name} ${result.version} instalado.` : `${name} já está na última versão (${result.version}).`);
+      setMessage(result.updated ? t('{0} {1} installed.', name, result.version) : t('{0} is already on the latest version ({1}).', name, result.version));
     } else {
       setError(result.error);
     }
@@ -120,28 +121,28 @@ export function SettingsView({
   return (
     <main className="page">
       <div className="page-head">
-        <h1>Ajustes</h1>
+        <h1>{t('Settings')}</h1>
       </div>
 
-      <Section title="Pasta de destino" description="Onde os arquivos ficam salvos.">
+      <Section title={t('Destination folder')} description={t('Where the files are saved.')}>
         <div className="folder-setting">
           <p className="folder-value" title={settings?.folder}>
             <IconFolder /> <span>{settings?.folder ?? '—'}</span>
           </p>
           <div className="folder-buttons">
             <button className="text-button" onClick={() => void window.fita.openFolder()}>
-              Abrir
+              {t('Open')}
             </button>
             <button className="secondary" onClick={onChooseFolder}>
-              Trocar pasta
+              {t('Change folder')}
             </button>
           </div>
         </div>
       </Section>
 
-      <Section title="Downloads ao mesmo tempo" description="Os demais esperam na fila.">
+      <Section title={t('Downloads at the same time')} description={t('The others wait in the queue.')}>
         <ChipGroup
-          label="Quantidade"
+          label={t('Amount')}
           name="concurrency"
           options={[1, 2, 3, 4].map((count) => ({ value: String(count), label: String(count) }))}
           value={String(settings?.concurrency ?? 2)}
@@ -150,48 +151,48 @@ export function SettingsView({
       </Section>
 
       <Section
-        title="Usar login do navegador"
-        description="Libera vídeos privados, com restrição de idade ou que exigem conta. O app lê os cookies do navegador só neste PC e os envia apenas ao site do vídeo. Eles não ficam salvos no app."
+        title={t('Use the browser\'s login')}
+        description={t('Opens up videos that are private, age-restricted or need an account. The app reads the browser\'s cookies only on this PC and sends them only to the video\'s site. They are not saved in the app.')}
       >
         <ChipGroup
-          label="Navegador"
+          label={t('Browser')}
           name="cookies"
           options={COOKIE_OPTIONS}
           value={settings?.cookies ?? 'none'}
           onChange={(value) => void update({ cookies: value as CookieBrowser })}
         />
         {settings && ['chrome', 'edge', 'brave', 'opera', 'vivaldi'].includes(settings.cookies) && (
-          <p className="setting-note">Navegadores baseados em Chromium costumam bloquear essa leitura no Windows. Se falhar, feche o navegador ou use o Firefox.</p>
+          <p className="setting-note">{t('Chromium-based browsers usually block this on Windows. If it fails, close the browser or use Firefox.')}</p>
         )}
       </Section>
 
-      <Section title="Ferramentas" description="O que faz o trabalho pesado. Se um site parar de funcionar, atualize o yt-dlp primeiro.">
+      <Section title={t('Tools')} description={t('What does the heavy lifting. If a site stops working, update yt-dlp first.')}>
         <ToolRow
           name="yt-dlp"
-          purpose="Lê os links e baixa os vídeos."
+          purpose={t('Reads the links and downloads the videos.')}
           version={tools?.ytdlp.version ?? null}
           found={!!tools?.ytdlp.found}
           note={ageText(tools?.ytdlp.version ?? null)}
-          action={tools?.ytdlp.found ? 'Atualizar' : 'Instalar'}
+          action={tools?.ytdlp.found ? t('Update') : t('Install')}
           busy={busy}
           onAction={() => void runInstall(() => window.fita.updateYtdlp(), 'yt-dlp')}
         />
-        {ytdlpAge !== null && ytdlpAge > 45 && <p className="setting-note">Esta versão tem mais de 45 dias. Vale atualizar: os sites mudam com frequência.</p>}
+        {ytdlpAge !== null && ytdlpAge > 45 && <p className="setting-note">{t('This version is more than 45 days old. It is worth updating: sites change often.')}</p>}
         <ToolRow
           name="ffmpeg"
-          purpose="Junta o vídeo e o áudio e converte para MP3."
+          purpose={t('Joins video and audio and converts to MP3.')}
           version={tools?.ffmpeg.version ?? null}
           found={!!tools?.ffmpeg.found}
-          action={!tools?.ffmpeg.found && tools?.canInstallFfmpeg ? 'Instalar' : undefined}
+          action={!tools?.ffmpeg.found && tools?.canInstallFfmpeg ? t('Install') : undefined}
           busy={busy}
           onAction={() => void runInstall(() => window.fita.installFfmpeg(), 'ffmpeg')}
         />
         <ToolRow
           name="Deno"
-          purpose="O YouTube precisa dele para liberar todas as qualidades."
+          purpose={t('YouTube needs it to offer every quality.')}
           version={tools?.deno.version ?? null}
           found={!!tools?.deno.found}
-          note={tools?.deno.found ? undefined : 'instale com: winget install DenoLand.Deno'}
+          note={tools?.deno.found ? undefined : t('install it with: winget install DenoLand.Deno')}
         />
         <div className="tool-feedback" aria-live="polite">
           {progress && (
@@ -205,7 +206,7 @@ export function SettingsView({
         {error && <ErrorNote title={error.title} hint={error.hint} detail={error.detail} />}
       </Section>
 
-      <p className="legal">Baixe apenas o que você tem direito de usar. Alguns sites proíbem o download nos termos de uso.</p>
+      <p className="legal">{t('Only download what you have the right to use. Some sites forbid downloading in their terms of use.')}</p>
     </main>
   );
 }

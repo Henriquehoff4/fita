@@ -1,4 +1,5 @@
 import type { AudioCodec, Stream, VideoCodec, VideoInfo } from './types';
+import { t } from './i18n';
 
 const SAFE_ID = /^[\w.~-]{1,120}$/;
 
@@ -169,7 +170,7 @@ export function normalizeInfo(raw: Record<string, unknown>, url: string): VideoI
   return {
     url,
     id: str(entry.id) ?? '',
-    title: str(entry.title) ?? str(entry.fulltitle) ?? 'Vídeo sem título',
+    title: str(entry.title) ?? str(entry.fulltitle) ?? t('Untitled video'),
     thumbnail: thumbnailOf(entry),
     duration: num(entry.duration),
     platform: platformOf(entry.extractor_key ?? raw.extractor_key),
